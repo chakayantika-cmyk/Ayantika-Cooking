@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAVEUR MONDE — World Recipes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf8f4;
+    --ink: #1a1510;
+    --terracotta: #c4613a;
+    --gold: #c9a84c;
+    --forest: #2d4a3e;
+    --dusty-rose: #d4a5a5;
+    --charcoal: #3d3530;
+    --muted: #8a7d6e;
+    --border: rgba(26,21,16,0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 0 40px;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+    border-bottom: 2px solid var(--terracotta);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--cream); letter-spacing: 4px; text-transform: uppercase;
+  }
+  .logo span { color: var(--terracotta); }
+  .header-right { display: flex; gap: 16px; align-items: center; }
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px; padding: 6px 14px;
+  }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--cream); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; width: 200px;
+  }
+  .search-bar input::placeholder { color: rgba(245,240,232,0.4); }
+  .search-icon { color: var(--gold); font-size: 14px; }
+
+  /* HERO BAND */
+  .hero-band {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-band::before {
+    content: '';
+    position: absolute; top: -40px; right: -60px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(196,97,58,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--terracotta);
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 5vw, 68px);
+    font-weight: 900; line-height: 1.05;
+    color: var(--ink);
+  }
+  .hero-title em { font-style: italic; color: var(--terracotta); }
+  .hero-sub {
+    margin-top: 20px;
+    font-size: 15px; color: var(--muted); line-height: 1.7;
+    max-width: 420px;
+  }
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 32px;
+  }
+  .stat { border-left: 2px solid var(--gold); padding-left: 16px; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700; color: var(--ink);
+  }
+  .stat-label { font-size: 11px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .hero-map {
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .globe-visual {
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #2d4a3e 0%, #c4613a 25%, #c9a84c 50%, #2d4a3e 75%, #1a1510 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 20px 60px rgba(26,21,16,0.2), inset 0 0 60px rgba(0,0,0,0.3);
+    animation: slowSpin 30s linear infinite;
+    position: relative;
+  }
+  .globe-visual::after {
+    content: '🌍';
+    position: absolute;
+    font-size: 100px;
+    filter: drop-shadow(0 4px 20px rgba(0,0,0,0.4));
+  }
+  @keyframes slowSpin {
+    from { filter: hue-rotate(0deg); }
+    to { filter: hue-rotate(360deg); }
+  }
+  .orbit {
+    position: absolute;
+    border: 1px dashed rgba(201,168,76,0.3);
+    border-radius: 50%;
+    animation: orbit 8s linear infinite;
+  }
+  .orbit:nth-child(1) { width: 320px; height: 320px; animation-duration: 8s; }
+  .orbit:nth-child(2) { width: 380px; height: 380px; animation-duration: 12s; animation-direction: reverse; }
+  @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* REGION FILTER */
+  .filter-section {
+    padding: 28px 40px;
+    background: var(--ink);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .filter-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold);
+    margin-right: 8px;
+  }
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: 2px;
+    border: 1px solid rgba(245,240,232,0.2);
+    background: none;
+    color: rgba(245,240,232,0.6);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: white;
+  }
+
+  /* RECIPE GRID */
+  .main-content { padding: 48px 40px; }
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 32px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700;
+  }
+  .section-count {
+    font-size: 12px; color: var(--muted); letter-spacing: 1px;
+  }
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+  }
+  .recipe-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .recipe-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(26,21,16,0.12);
+  }
+  .card-image {
+    width: 100%; aspect-ratio: 4/3;
+    object-fit: cover; display: block;
+    font-size: 60px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.4s;
+  }
+  .recipe-card:hover .card-image { transform: scale(1.04); }
+  .card-region-badge {
+    position: absolute; top: 12px; left: 12px;
+    padding: 4px 10px; font-size: 10px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    font-weight: 500; border-radius: 2px;
+  }
+  .card-body { padding: 20px 22px 22px; }
+  .card-region-text {
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--terracotta);
+    font-weight: 500; margin-bottom: 6px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700; line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .card-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .card-meta {
+    display: flex; gap: 16px; margin-top: 16px;
+    padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .meta-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.5px;
+  }
+  .meta-icon { font-size: 13px; }
+  .difficulty-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    display: inline-block; margin-right: 3px;
+  }
+  .diff-easy { background: #7aab6e; }
+  .diff-medium { background: var(--gold); }
+  .diff-hard { background: var(--terracotta); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,21,16,0.75); z-index: 200;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-overlay.open { display: flex; align-items: center; justify-content: center; padding: 20px; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--warm-white);
+    max-width: 780px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.16,1,0.3,1);
+    position: relative;
+  }
+  @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-hero {
+    width: 100%; aspect-ratio: 16/7;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 120px; position: relative;
+    overflow: hidden;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    width: 36px; height: 36px;
+    background: var(--ink); color: var(--cream);
+    border: none; cursor: pointer;
+    font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+  }
+  .modal-body { padding: 36px 40px 48px; }
+  .modal-origin {
+    font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--terracotta); font-weight: 500; margin-bottom: 10px;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px; font-weight: 900; line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .modal-desc { font-size: 15px; color: var(--charcoal); line-height: 1.75; }
+  .modal-meta-row {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    margin: 24px 0; padding: 20px 24px;
+    background: var(--cream); border-left: 3px solid var(--gold);
+  }
+  .modal-meta-item { text-align: center; }
+  .modal-meta-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700; color: var(--ink);
+  }
+  .modal-meta-lab { font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .recipe-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700; margin: 28px 0 14px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .ingredients-list {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px 24px; list-style: none;
+  }
+  .ingredients-list li {
+    font-size: 13px; color: var(--charcoal);
+    padding: 6px 0; border-bottom: 1px dotted var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ing-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--terracotta); flex-shrink: 0; }
+  .steps-list { list-style: none; }
+  .steps-list li {
+    display: flex; gap: 16px;
+    font-size: 14px; color: var(--charcoal);
+    line-height: 1.7; padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700; color: var(--terracotta);
+    min-width: 32px; line-height: 1;
+  }
+  .tip-box {
+    margin-top: 28px; padding: 18px 22px;
+    background: var(--ink); color: var(--cream);
+    border-left: 4px solid var(--gold);
+  }
+  .tip-box strong { color: var(--gold); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .tip-box p { margin-top: 6px; font-size: 13px; line-height: 1.65; opacity: 0.85; }
+
+  /* NO RESULTS */
+  .no-results {
+    text-align: center; padding: 80px 20px;
+    color: var(--muted); display: none;
+  }
+  .no-results .big-emoji { font-size: 64px; display: block; margin-bottom: 16px; }
+  .no-results h3 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 8px; color: var(--ink); }
+
+  @media (max-width: 768px) {
+    header { padding: 0 20px; }
+    .search-bar input { width: 140px; }
+    .hero-band { grid-template-columns: 1fr; padding: 40px 20px; gap: 32px; }
+    .globe-visual { width: 200px; height: 200px; }
+    .orbit:nth-child(1) { width: 230px; height: 230px; }
+    .orbit:nth-child(2) { width: 280px; height: 280px; }
+    .filter-section { padding: 16px 20px; }
+    .main-content { padding: 32px 20px; }
+    .modal-body { padding: 24px 24px 36px; }
+    .modal-title { font-size: 28px; }
+    .ingredients-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Saveur <span>Monde</span></div>
+  <div class="header-right">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search recipes, countries...">
+    </div>
+  </div>
+</header>
+
+<section class="hero-band">
+  <div>
+    <p class="hero-tagline">Global Gastronomy</p>
+    <h1 class="hero-title">Taste the<br><em>World</em><br>From Home</h1>
+    <p class="hero-sub">Authentic recipes sourced from the kitchens of 6 continents. Every dish carries a story — of spice routes, family traditions, and the shared table.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">48</div>
+        <div class="stat-label">Recipes</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Countries</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">6</div>
+        <div class="stat-label">Regions</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-map">
+    <div class="orbit"></div>
+    <div class="orbit"></div>
+    <div class="globe-visual"></div>
+  </div>
+</section>
+
+<div class="filter-section">
+  <span class="filter-label">Region:</span>
+  <button class="filter-btn active" onclick="filterRegion('all', this)">All Regions</button>
+  <button class="filter-btn" onclick="filterRegion('Asia', this)">🌏 Asia</button>
+  <button class="filter-btn" onclick="filterRegion('Europe', this)">🏰 Europe</button>
+  <button class="filter-btn" onclick="filterRegion('Middle East', this)">🕌 Middle East</button>
+  <button class="filter-btn" onclick="filterRegion('Americas', this)">🌎 Americas</button>
+  <button class="filter-btn" onclick="filterRegion('Africa', this)">🌍 Africa</button>
+  <button class="filter-btn" onclick="filterRegion('Oceania', this)">🌊 Oceania</button>
+</div>
+
+<div class="main-content">
+  <div class="section-header">
+    <h2 class="section-title">Featured Recipes</h2>
+    <span class="section-count" id="recipeCount">48 recipes</span>
+  </div>
+  <div class="recipe-grid" id="recipeGrid"></div>
+  <div class="no-results" id="noResults">
+    <span class="big-emoji">🍽️</span>
+    <h3>No recipes found</h3>
+    <p>Try a different search or region filter.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal-hero" id="modalHero"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const REGION_COLORS = {
+  'Asia': { bg: '#2d4a3e', text: '#a8d5c2' },
+  'Europe': { bg: '#3d3047', text: '#c8b8e0' },
+  'Middle East': { bg: '#4a3520', text: '#e8c88a' },
+  'Americas': { bg: '#1a3a4a', text: '#8ac8e0' },
+  'Africa': { bg: '#4a2020', text: '#e8a080' },
+  'Oceania': { bg: '#1a3a30', text: '#80d8c0' },
+};
+
+const recipes = [
+  {
+    id: 1, region: 'Asia', country: 'Japan', emoji: '🍜',
+    name: 'Tonkotsu Ramen', bg: '#f5e6d0',
+    desc: 'Rich pork bone broth simmered for 12 hours with chashu pork, soft-boiled egg, and springy noodles.',
+    time: '12h', servings: 4, difficulty: 'hard',
+    ingredients: ['2kg pork trotters', '500g pork belly', '4 ramen noodle portions', '4 eggs', '4 tbsp soy sauce', '2 tbsp mirin', '1 head garlic', '4cm fresh ginger', 'Green onions', 'Nori sheets', 'Bamboo shoots', 'Sesame seeds', 'Sesame oil', 'Salt to taste'],
+    steps: [
+      'Blanch pork trotters in boiling water for 10 minutes, rinse thoroughly.',
+      'Simmer blanched bones in fresh water with ginger and garlic for 10–12 hours until broth is milky white.',
+      'Marinate pork belly in soy, mirin, and sake then sous vide at 65°C for 36 hours or braise 3 hours.',
+      'Soft-boil eggs 6.5 minutes, peel and soak in soy-mirin tare overnight.',
+      'Cook noodles per package, assemble bowls with broth, toppings, and a swirl of sesame oil.',
+    ],
+    tip: 'The secret to cloudy, rich tonkotsu broth is a vigorous rolling boil — not a gentle simmer. Don\'t be afraid of the foam in the first hour.'
+  },
+  {
+    id: 2, region: 'Europe', country: 'Italy', emoji: '🍝',
+    name: 'Cacio e Pepe', bg: '#e8f0e0',
+    desc: 'Roman pasta with only three ingredients: Pecorino Romano, black pepper, and pasta water. Deceptively complex.',
+    time: '20 min', servings: 2, difficulty: 'medium',
+    ingredients: ['200g tonnarelli or spaghetti', '100g Pecorino Romano, finely grated', '50g Parmigiano Reggiano', '2 tsp coarsely cracked black pepper', 'Salt for pasta water'],
+    steps: [
+      'Toast cracked black pepper in a dry wide pan for 1 minute until fragrant.',
+      'Cook pasta in lightly salted water (less salt than usual, the cheese is salty).',
+      'Mix cheeses with a ladle of starchy pasta water to form a smooth paste.',
+      'Add pasta to the pepper pan, toss vigorously off heat adding cheese paste gradually.',
+      'The sauce should be creamy and glossy — add water drops if needed. Serve immediately.',
+    ],
+    tip: 'Temperature is everything. Remove pan from heat before adding cheese or you\'ll get scrambled eggs. The residual heat melts the cheese perfectly.'
+  },
+  {
+    id: 3, region: 'Middle East', country: 'Lebanon', emoji: '🥙',
+    name: 'Mezze Platter', bg: '#f5f0e0',
+    desc: 'A celebration of small plates: creamy hummus, smoky baba ghanoush, tabbouleh, and warm pita.',
+    time: '45 min', servings: 6, difficulty: 'easy',
+    ingredients: ['400g dried chickpeas', '150g tahini', '3 lemons', '4 cloves garlic', '2 large eggplants', '1 bunch flat-leaf parsley', '200g bulgur wheat', '4 tomatoes', 'Olive oil', 'Cumin', 'Sumac', 'Za\'atar', 'Pita bread', 'Fresh mint'],
+    steps: [
+      'Soak and cook chickpeas until very tender. Blend with tahini, lemon, garlic, and ice cubes for silkiest hummus.',
+      'Char eggplants directly on gas flame or under broiler until completely blackened. Scoop flesh.',
+      'Blend eggplant with tahini, lemon, and garlic for baba ghanoush. Season with sumac.',
+      'Soak bulgur, then toss with masses of chopped parsley, mint, tomatoes, lemon, and olive oil for tabbouleh.',
+      'Arrange on a large platter, drizzle hummus with olive oil and paprika. Serve with warm pita.',
+    ],
+    tip: 'For the creamiest hummus, peel the chickpeas while still warm. It takes 10 minutes but the difference in texture is extraordinary.'
+  },
+  {
+    id: 4, region: 'Americas', country: 'Mexico', emoji: '🌮',
+    name: 'Tacos al Pastor', bg: '#ffe8d0',
+    desc: 'Marinated pork cooked on a vertical spit, served in corn tortillas with pineapple, onion, and cilantro.',
+    time: '3h', servings: 8, difficulty: 'medium',
+    ingredients: ['1.5kg pork shoulder', '3 dried guajillo chiles', '2 ancho chiles', '1 chipotle in adobo', '200g pineapple', '4 garlic cloves', '1 white onion', '1 tbsp cumin', '1 tsp oregano', 'Corn tortillas', 'Fresh cilantro', 'Lime', 'Achiote paste'],
+    steps: [
+      'Toast and rehydrate dried chiles in warm water for 20 minutes.',
+      'Blend chiles with achiote, chipotle, garlic, cumin, oregano, and pineapple juice into a smooth marinade.',
+      'Slice pork thin, coat in marinade, and marinate at least 4 hours or overnight.',
+      'Cook pork in a skillet or grill over high heat until caramelized with crispy edges.',
+      'Serve on warm corn tortillas with diced pineapple, raw onion, cilantro, and lime.',
+    ],
+    tip: 'The achiote paste (annatto) gives the signature red-orange color. You\'ll find it at any Latin grocery. Don\'t skip the pineapple — its enzymes tenderize the pork.'
+  },
+  {
+    id: 5, region: 'Africa', country: 'Morocco', emoji: '🫕',
+    name: 'Lamb Tagine', bg: '#f5e8d8',
+    desc: 'Slow-braised lamb with preserved lemons, olives, and a fragrant spice blend of ras el hanout.',
+    time: '2.5h', servings: 6, difficulty: 'medium',
+    ingredients: ['1.2kg lamb shoulder, cubed', '2 preserved lemons', '200g green olives', '2 onions', '4 garlic cloves', '400g tomatoes', '2 tbsp ras el hanout', '1 tsp cumin', '1 tsp coriander', '1 tsp ginger', 'Saffron', 'Honey', 'Cilantro', 'Almonds (toasted)', 'Couscous to serve'],
+    steps: [
+      'Brown lamb in batches in a tagine or Dutch oven with olive oil. Set aside.',
+      'Sauté onions and garlic until golden. Add all spices and bloom for 1 minute.',
+      'Return lamb, add tomatoes, saffron water, honey, and 300ml water.',
+      'Simmer covered on very low heat for 1.5–2 hours until lamb is melt-tender.',
+      'Add preserved lemon rind and olives in last 20 minutes. Serve on couscous with cilantro.',
+    ],
+    tip: 'Authentic ras el hanout contains 20–30 spices including rose petals. Buy a quality blend from a spice shop rather than making your own for the first time.'
+  },
+  {
+    id: 6, region: 'Asia', country: 'India', emoji: '🍛',
+    name: 'Butter Chicken', bg: '#ffe0c0',
+    desc: 'Tender tandoori-style chicken in a velvety tomato-cream sauce. India\'s gift to the world.',
+    time: '1h', servings: 4, difficulty: 'medium',
+    ingredients: ['700g chicken thighs', '400g tomatoes', '200ml heavy cream', '2 tbsp butter', '1 onion', '4 garlic cloves', '2cm ginger', '2 tbsp garam masala', '1 tsp kashmiri chili', 'Fenugreek leaves', 'Yogurt (for marinade)', 'Lemon', 'Rice or naan'],
+    steps: [
+      'Marinate chicken in yogurt, lemon, garam masala, and kashmiri chili for 2+ hours.',
+      'Grill or pan-sear marinated chicken until charred. Set aside.',
+      'Make sauce: sauté onion until golden, add garlic, ginger, spices, then tomatoes.',
+      'Simmer sauce 15 minutes, blend smooth, then pass through a sieve for velvetiness.',
+      'Add cream and butter to sauce, stir in chicken, finish with dried fenugreek leaves.',
+    ],
+    tip: 'Kashmiri chili is mild and gives the signature deep red color without fierce heat. Don\'t substitute regular cayenne — use paprika instead if unavailable.'
+  },
+  {
+    id: 7, region: 'Europe', country: 'France', emoji: '🥐',
+    name: 'Bœuf Bourguignon', bg: '#e8e0f0',
+    desc: 'Julia Child\'s legendary Burgundy beef stew, braised in red wine with pearl onions and mushrooms.',
+    time: '4h', servings: 6, difficulty: 'hard',
+    ingredients: ['1.5kg beef chuck', '750ml Burgundy red wine', '200g lardons', '250g button mushrooms', '200g pearl onions', '3 carrots', '2 stalks celery', 'Bouquet garni', '2 tbsp tomato paste', '3 tbsp flour', 'Beef stock', 'Butter', 'Thyme', 'Bay leaves'],
+    steps: [
+      'Marinate beef overnight in wine with vegetables and herbs.',
+      'Pat beef dry, brown deeply in batches with lardons. Remove and set aside.',
+      'Deglaze with wine marinade, add beef back with stock, tomato paste, and bouquet garni.',
+      'Braise in oven at 160°C for 2.5–3 hours until fork-tender.',
+      'Sauté mushrooms and pearl onions separately, add to stew. Reduce sauce if needed.',
+    ],
+    tip: 'Use a wine you\'d actually drink. The quality of the Burgundy directly determines the depth of flavor in the final dish. A Côtes du Rhône works perfectly.'
+  },
+  {
+    id: 8, region: 'Americas', country: 'Peru', emoji: '🥩',
+    name: 'Lomo Saltado', bg: '#e0f0f5',
+    desc: 'A Peruvian stir-fry fusion of beef, tomatoes, ají amarillo, and soy sauce — served with both rice and fries.',
+    time: '30 min', servings: 4, difficulty: 'easy',
+    ingredients: ['600g beef sirloin strips', '3 tomatoes, wedged', '2 red onions, wedged', '3 ají amarillo (or yellow chiles)', '4 tbsp soy sauce', '2 tbsp red wine vinegar', 'Garlic', 'Cumin', 'Cilantro', 'French fries (freshly fried)', 'White rice', 'Oyster sauce'],
+    steps: [
+      'Heat wok until smoking. Sear beef strips in batches — don\'t crowd. Set aside.',
+      'Stir-fry onion wedges and ají amarillo on very high heat 2 minutes.',
+      'Add tomatoes, garlic, soy sauce, and vinegar — toss to coat.',
+      'Return beef, add cumin and oyster sauce, toss everything together over maximum heat.',
+      'Add fresh cilantro, toss once more. Serve immediately over rice with crispy fries on the side.',
+    ],
+    tip: 'The wok must be screaming hot for authentic charred flavor — this is called "wok hei." At home, heat your wok for at least 3 minutes on max heat before adding oil.'
+  },
+  {
+    id: 9, region: 'Asia', country: 'Thailand', emoji: '🍲',
+    name: 'Tom Yum Goong', bg: '#f0f8e8',
+    desc: 'Thailand\'s iconic hot and sour soup with tiger prawns, lemongrass, kaffir lime, and galangal.',
+    time: '35 min', servings: 4, difficulty: 'easy',
+    ingredients: ['500g tiger prawns', '2 stalks lemongrass', '5 kaffir lime leaves', '4cm galangal', '4 bird\'s eye chiles', '200g oyster mushrooms', '4 tbsp fish sauce', '3 limes', '2 tbsp chili paste', '400ml coconut milk (optional)', 'Cilantro', 'Chicken stock'],
+    steps: [
+      'Bring stock to boil with smashed lemongrass, torn kaffir leaves, and sliced galangal.',
+      'Add mushrooms and simmer 5 minutes.',
+      'Add prawns and cook 2–3 minutes until just pink.',
+      'Season with fish sauce, lime juice, and chili paste.',
+      'Add bird\'s eye chiles and coconut milk for tom kha variation. Garnish with cilantro.',
+    ],
+    tip: 'Don\'t eat the lemongrass and galangal — they\'re aromatics, not meant to be chewed. The soup should be aggressively sour before you serve it; it mellows quickly.'
+  },
+  {
+    id: 10, region: 'Europe', country: 'Spain', emoji: '🥘',
+    name: 'Paella Valenciana', bg: '#fff0c0',
+    desc: 'The original Valencian rice dish with rabbit, chicken, and green beans cooked over wood fire.',
+    time: '1.5h', servings: 6, difficulty: 'hard',
+    ingredients: ['500g Bomba or Calasparra rice', '400g rabbit, jointed', '400g chicken thighs', '200g flat green beans', '200g butter beans (garrofó)', '6 ripe tomatoes', '2 tsp smoked paprika', 'Saffron', 'Rosemary', 'Olive oil', '1.5L chicken stock', 'Lemon to serve'],
+    steps: [
+      'Brown rabbit and chicken pieces in olive oil in the paella pan until golden.',
+      'Push meat aside, fry tomato until paste-like. Add paprika briefly (don\'t burn).',
+      'Add beans, stock, and saffron. Season. Bring to a vigorous boil.',
+      'Add rice spreading evenly. Do not stir from this point.',
+      'Cook 18 minutes until rice absorbs all liquid. Rest 5 minutes. Develop socarrat (crispy base).',
+    ],
+    tip: 'Never stir paella after adding the rice. The socarrat — the caramelized crust at the bottom — is the most prized part. You\'ll hear it crackling when ready.'
+  },
+  {
+    id: 11, region: 'Africa', country: 'Ethiopia', emoji: '🫓',
+    name: 'Doro Wat', bg: '#f8e0d0',
+    desc: 'Ethiopia\'s national dish: slow-cooked chicken in a spiced berbere sauce, served with injera flatbread.',
+    time: '2.5h', servings: 6, difficulty: 'medium',
+    ingredients: ['1 whole chicken, cut up', '6 hard-boiled eggs', '500g red onions', '4 tbsp berbere spice', '3 tbsp niter kibbeh (spiced butter)', '1 head garlic', '3cm ginger', '1 tbsp mead or white wine', 'Cardamom', 'Black cumin', 'Injera to serve'],
+    steps: [
+      'Caramelize enormous amounts of onion — very slowly, for 45 minutes — until jammy.',
+      'Add niter kibbeh, garlic, ginger, and berbere. Stir fry the paste 10 minutes.',
+      'Add chicken pieces and coat in sauce. Add wine and a little water.',
+      'Simmer covered 1 hour until chicken falls from bone.',
+      'Add scored hard-boiled eggs in last 15 minutes. Serve on injera with lentil side dishes.',
+    ],
+    tip: 'The long onion caramelization is non-negotiable. Ethiopian cooks say the onions must "melt" before you add anything else. This is the foundation of the deep flavor.'
+  },
+  {
+    id: 12, region: 'Oceania', country: 'Australia', emoji: '🦘',
+    name: 'Grilled Barramundi', bg: '#e0f5f8',
+    desc: 'Australia\'s prized coastal fish grilled with macadamia herb butter, native lemon myrtle, and sea greens.',
+    time: '25 min', servings: 2, difficulty: 'easy',
+    ingredients: ['2 whole barramundi (600g each)', '100g macadamia nuts', '50g butter', '1 tsp lemon myrtle', '1 lemon', 'Sea samphire or sea purslane', 'Fresh dill', 'Capers', 'Flaky sea salt', 'Native pepperberries', 'Olive oil'],
+    steps: [
+      'Score fish three times on each side. Rub with olive oil, salt, and native pepperberries.',
+      'Blend macadamia nuts with softened butter, lemon myrtle, and dill.',
+      'Grill fish on high heat 4–5 minutes per side until skin is crispy.',
+      'Top immediately with macadamia butter to melt over the fish.',
+      'Serve with blanched sea greens, capers, and fresh lemon.',
+    ],
+    tip: 'Barramundi is one of the few fish that\'s actually better with skin-on cooking. Score it deep enough to prevent curling and you\'ll get the crackling-crispy skin every time.'
+  },
+  {
+    id: 13, region: 'Middle East', country: 'Iran', emoji: '🍚',
+    name: 'Ghormeh Sabzi', bg: '#e8f0e0',
+    desc: 'Iran\'s beloved herb stew with lamb, dried limes, kidney beans, and a mountain of fresh herbs.',
+    time: '2h', servings: 6, difficulty: 'medium',
+    ingredients: ['500g lamb shoulder', '400g mixed fresh herbs (fenugreek, parsley, chives, coriander)', '200g kidney beans', '4 dried Persian limes (limoo amani)', '1 onion', '1 tsp turmeric', '1 tsp black pepper', 'Saffron', 'Oil', 'Salt', 'Basmati rice to serve'],
+    steps: [
+      'Soak and cook kidney beans until tender.',
+      'Fry an enormous pile of finely chopped herbs slowly for 30 minutes until very dark green.',
+      'Brown lamb with onion and turmeric. Add fried herbs, beans, pierced dried limes, and water.',
+      'Simmer on very low heat 1.5 hours. The stew should be intensely dark green-brown.',
+      'Serve with chelow (fluffy Persian rice with crispy tahdig crust).',
+    ],
+    tip: 'The herbs must be fried until they are almost black — this is what gives ghormeh sabzi its unique deep flavor. Undercooked herbs will make the stew taste grassy and raw.'
+  },
+  {
+    id: 14, region: 'Asia', country: 'China', emoji: '🥟',
+    name: 'Xiao Long Bao', bg: '#f5e8f0',
+    desc: 'Shanghai soup dumplings with pork and crab filling suspended in a rich gelatin that melts into broth.',
+    time: '3h', servings: 30,  difficulty: 'hard',
+    ingredients: ['300g all-purpose flour', '150ml hot water', '300g pork mince', '100g crab meat', '200ml gelatinous pork stock', '2 tbsp soy sauce', '1 tbsp Shaoxing wine', '1 tbsp sesame oil', '1 tsp sugar', 'Ginger (finely minced)', 'Green onion', 'Chinkiang vinegar (to serve)', 'Ginger julienne (to serve)'],
+    steps: [
+      'Make stock with pork trotters, reduce and set in fridge to gel overnight.',
+      'Mix dough with hot water, knead until silky smooth. Rest 30 minutes.',
+      'Mix pork, crab, seasonings. Cube the cold pork gelatin and fold into filling.',
+      'Roll dough very thin, cut circles, pleat into 18-fold bundles. Work fast so gelatin stays cold.',
+      'Steam 8 minutes. Serve immediately with ginger and Chinkiang vinegar.',
+    ],
+    tip: 'The 18 pleats are traditional — but even 10–12 pleats work. The critical thing is a thin base so the bottom doesn\'t burst. Always transfer using chopsticks, never fingers.'
+  },
+  {
+    id: 15, region: 'Americas', country: 'Brazil', emoji: '🫘',
+    name: 'Feijoada', bg: '#d8e8f0',
+    desc: 'Brazil\'s national dish: a hearty black bean stew with various cuts of pork and beef, served with rice and farofa.',
+    time: '3h', servings: 8, difficulty: 'medium',
+    ingredients: ['500g dried black beans', '300g smoked pork ribs', '200g chouriço sausage', '200g salted pork ear/foot', '200g smoked bacon', '2 onions', '8 garlic cloves', '2 bay leaves', 'Cumin', 'Orange peel', 'White rice', 'Farofa (toasted cassava)', 'Kale (sautéed)', 'Orange slices'],
+    steps: [
+      'Soak salted meats overnight to remove excess salt.',
+      'Soak black beans overnight.',
+      'Cook meats in pressure cooker 20 minutes. Drain.',
+      'Cook beans with meats, bay leaves, and orange peel on low heat 1.5 hours.',
+      'Make refogado: fry onion and garlic until golden, mash some beans, return to pot to thicken. Serve with all accompaniments.',
+    ],
+    tip: 'True feijoada requires multiple types of pork — ribs, ear, foot — which give different textures and the signature collagen-rich body. Don\'t simplify the meat selection.'
+  },
+  {
+    id: 16, region: 'Europe', country: 'Greece', emoji: '🫒',
+    name: 'Moussaka', bg: '#e8f0e8',
+    desc: 'Layers of spiced lamb, fried eggplant, and velvet béchamel baked into Greece\'s most beloved comfort food.',
+    time: '2h', servings: 8, difficulty: 'medium',
+    ingredients: ['3 large eggplants', '600g ground lamb', '400g tomatoes', '2 onions', '4 garlic cloves', '1 tsp cinnamon', '1 tsp allspice', '100ml red wine', '600ml milk', '50g butter', '50g flour', '2 eggs', '100g kefalotyri cheese', 'Nutmeg', 'Olive oil'],
+    steps: [
+      'Slice eggplants, salt and rest 30 minutes, then fry until golden. Drain on paper towels.',
+      'Brown lamb with onion, garlic, cinnamon, and allspice. Add wine and tomatoes, simmer 20 minutes.',
+      'Make béchamel: melt butter, whisk in flour, pour in warm milk gradually until thick. Add eggs and cheese.',
+      'Layer eggplant, meat sauce, eggplant, then thick béchamel in a deep baking dish.',
+      'Bake at 180°C for 45–50 minutes until golden and set. Cool 20 minutes before serving.',
+    ],
+    tip: 'Moussaka must rest after baking or it collapses when cut. For truly clean slices, make it a day ahead and refrigerate — reheat in the oven and it slices perfectly.'
+  }
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+
+function renderRecipes() {
+  const grid = document.getElementById('recipeGrid');
+  const noResults = document.getElementById('noResults');
+  const count = document.getElementById('recipeCount');
+
+  const filtered = recipes.filter(r => {
+    const matchRegion = currentFilter === 'all' || r.region === currentFilter;
+    const matchSearch = !currentSearch ||
+      r.name.toLowerCase().includes(currentSearch) ||
+      r.country.toLowerCase().includes(currentSearch) ||
+      r.region.toLowerCase().includes(currentSearch) ||
+      r.desc.toLowerCase().includes(currentSearch);
+    return matchRegion && matchSearch;
+  });
+
+  count.textContent = `${filtered.length} recipe${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+
+  noResults.style.display = 'none';
+  const colors = REGION_COLORS;
+
+  grid.innerHTML = filtered.map(r => {
+    const col = colors[r.region];
+    const diffClass = r.difficulty === 'easy' ? 'diff-easy' : r.difficulty === 'medium' ? 'diff-medium' : 'diff-hard';
+    const diffLabel = r.difficulty.charAt(0).toUpperCase() + r.difficulty.slice(1);
+    return `
+      <div class="recipe-card" onclick="openModal(${r.id})">
+        <div class="card-image" style="background:${r.bg}; font-size:72px;">${r.emoji}</div>
+        <div class="card-region-badge" style="background:${col.bg}; color:${col.text};">${r.region}</div>
+        <div class="card-body">
+          <div class="card-region-text">${r.country}</div>
+          <h3 class="card-title">${r.name}</h3>
+          <p class="card-desc">${r.desc}</p>
+          <div class="card-meta">
+            <span class="meta-item"><span class="meta-icon">⏱</span> ${r.time}</span>
+            <span class="meta-item"><span class="meta-icon">👥</span> ${r.servings}</span>
+            <span class="meta-item"><span class="difficulty-dot ${diffClass}"></span> ${diffLabel}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function filterRegion(region, btn) {
+  currentFilter = region;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRecipes();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  currentSearch = e.target.value.toLowerCase().trim();
+  renderRecipes();
+});
+
+function openModal(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+
+  document.getElementById('modalHero').style.background = r.bg;
+  document.getElementById('modalHero').style.fontSize = '120px';
+  document.getElementById('modalHero').textContent = r.emoji;
+
+  const col = REGION_COLORS[r.region];
+  const diffClass = r.difficulty === 'easy' ? 'diff-easy' : r.difficulty === 'medium' ? 'diff-medium' : 'diff-hard';
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-origin" style="color:${col.bg === '#1a1510' ? '#c9a84c' : col.bg}">
+      ${r.region} · ${r.country}
+    </div>
+    <h2 class="modal-title">${r.name}</h2>
+    <p class="modal-desc">${r.desc}</p>
+    <div class="modal-meta-row">
+      <div class="modal-meta-item">
+        <div class="modal-meta-val">${r.time}</div>
+        <div class="modal-meta-lab">Cook Time</div>
+      </div>
+      <div class="modal-meta-item">
+        <div class="modal-meta-val">${r.servings}</div>
+        <div class="modal-meta-lab">Servings</div>
+      </div>
+      <div class="modal-meta-item">
+        <div class="modal-meta-val" style="display:flex;align-items:center;gap:6px;justify-content:center">
+          <span class="difficulty-dot ${diffClass}" style="width:10px;height:10px;"></span>
+          ${r.difficulty.charAt(0).toUpperCase() + r.difficulty.slice(1)}
+        </div>
+        <div class="modal-meta-lab">Difficulty</div>
+      </div>
+      <div class="modal-meta-item">
+        <div class="modal-meta-val">${r.ingredients.length}</div>
+        <div class="modal-meta-lab">Ingredients</div>
+      </div>
+    </div>
+
+    <h3 class="recipe-section-title">Ingredients</h3>
+    <ul class="ingredients-list">
+      ${r.ingredients.map(i => `<li><span class="ing-dot"></span>${i}</li>`).join('')}
+    </ul>
+
+    <h3 class="recipe-section-title">Method</h3>
+    <ol class="steps-list">
+      ${r.steps.map((s, i) => `<li><span class="step-num">0${i+1}</span><span>${s}</span></li>`).join('')}
+    </ol>
+
+    ${r.tip ? `<div class="tip-box"><strong>🍴 Chef's Tip</strong><p>${r.tip}</p></div>` : ''}
+  `;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+renderRecipes();
+</script>
+</body>
+</html>
